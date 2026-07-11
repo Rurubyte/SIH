@@ -1,0 +1,30 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ERROR_CODES = void 0;
+exports.ERROR_CODES = {
+    AUTH_001: "AUTH_001",
+    AUTH_002: "AUTH_002",
+    AUTH_003: "AUTH_003",
+    AUTH_004: "AUTH_004",
+    AUTH_005: "AUTH_005",
+    AUTH_006: "AUTH_006",
+    USER_001: "USER_001",
+    USER_002: "USER_002",
+    USER_003: "USER_003",
+    LISTING_001: "LISTING_001",
+    LISTING_002: "LISTING_002",
+    LISTING_003: "LISTING_003",
+    BOOKING_001: "BOOKING_001",
+    BOOKING_002: "BOOKING_002",
+    BOOKING_003: "BOOKING_003",
+    PAYMENT_001: "PAYMENT_001",
+    PAYMENT_002: "PAYMENT_002",
+    PAYMENT_003: "PAYMENT_003",
+    AI_001: "AI_001",
+    AI_002: "AI_002",
+    UPLOAD_001: "UPLOAD_001",
+    UPLOAD_002: "UPLOAD_002",
+    VALIDATION_ERROR: "VALIDATION_ERROR",
+    INTERNAL_ERROR: "INTERNAL_ERROR",
+};
+//# sourceMappingURL=errorCodes.js.map

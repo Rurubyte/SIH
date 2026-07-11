@@ -1,0 +1,20 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.authRouter = void 0;
+const express_1 = require("express");
+const auth_middleware_1 = require("../../middleware/auth.middleware");
+const rateLimiter_middleware_1 = require("../../middleware/rateLimiter.middleware");
+const validate_middleware_1 = require("../../middleware/validate.middleware");
+const auth_schema_1 = require("./auth.schema");
+const auth_controller_1 = require("./auth.controller");
+exports.authRouter = (0, express_1.Router)();
+exports.authRouter.post("/register", rateLimiter_middleware_1.authLimiter, (0, validate_middleware_1.validateBody)(auth_schema_1.registerSchema), auth_controller_1.register);
+exports.authRouter.post("/login", rateLimiter_middleware_1.authLimiter, (0, validate_middleware_1.validateBody)(auth_schema_1.loginSchema), auth_controller_1.login);
+exports.authRouter.post("/logout", auth_controller_1.logout);
+exports.authRouter.post("/refresh", rateLimiter_middleware_1.authLimiter, auth_controller_1.refresh);
+exports.authRouter.post("/forgot-password", rateLimiter_middleware_1.authLimiter, (0, validate_middleware_1.validateBody)(auth_schema_1.forgotPasswordSchema), auth_controller_1.forgot);
+exports.authRouter.post("/reset-password", rateLimiter_middleware_1.authLimiter, (0, validate_middleware_1.validateBody)(auth_schema_1.resetPasswordSchema), auth_controller_1.reset);
+exports.authRouter.post("/verify-email", (0, validate_middleware_1.validateBody)(auth_schema_1.verifyEmailSchema), auth_controller_1.verify);
+exports.authRouter.post("/resend-verification", rateLimiter_middleware_1.authLimiter, (0, validate_middleware_1.validateBody)(auth_schema_1.resendVerificationSchema), auth_controller_1.resend);
+exports.authRouter.get("/me", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, auth_controller_1.me);
+//# sourceMappingURL=auth.routes.js.map

@@ -1,0 +1,22 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.adminRouter = void 0;
+const express_1 = require("express");
+const auth_middleware_1 = require("../../middleware/auth.middleware");
+const role_middleware_1 = require("../../middleware/role.middleware");
+const validate_middleware_1 = require("../../middleware/validate.middleware");
+const admin_controller_1 = require("./admin.controller");
+const admin_schema_1 = require("./admin.schema");
+exports.adminRouter = (0, express_1.Router)();
+const guard = [auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["ADMIN"])];
+exports.adminRouter.get("/dashboard", ...guard, admin_controller_1.dash);
+exports.adminRouter.get("/users", ...guard, (0, validate_middleware_1.validateQuery)(admin_schema_1.adminUsersQuerySchema), admin_controller_1.users);
+exports.adminRouter.get("/listings", ...guard, (0, validate_middleware_1.validateQuery)(admin_schema_1.adminListingsQuerySchema), admin_controller_1.listings);
+exports.adminRouter.get("/bookings", ...guard, admin_controller_1.bookings);
+exports.adminRouter.get("/payments", ...guard, admin_controller_1.payments);
+exports.adminRouter.get("/reports", ...guard, admin_controller_1.reports);
+exports.adminRouter.get("/logs", ...guard, admin_controller_1.logs);
+exports.adminRouter.post("/users/:id/ban", ...guard, (0, validate_middleware_1.validateBody)(admin_schema_1.adminBanSchema), admin_controller_1.banUserAdmin);
+exports.adminRouter.post("/listings/:id/feature", ...guard, (0, validate_middleware_1.validateBody)(admin_schema_1.adminFeatureSchema), admin_controller_1.feature);
+exports.adminRouter.delete("/listings/:id", ...guard, admin_controller_1.deleteListing);
+//# sourceMappingURL=admin.routes.js.map

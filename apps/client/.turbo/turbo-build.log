@@ -1,0 +1,43 @@
+
+> @roomvaasi/client@0.1.0 build
+> next build
+
+▲ Next.js 16.2.6 (Turbopack)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.7s
+  Running TypeScript ...
+  Finished TypeScript in 8.2s ...
+  Collecting page data using 14 workers ...
+  Generating static pages using 14 workers (0/12) ...
+  Generating static pages using 14 workers (3/12) 
+  Generating static pages using 14 workers (6/12) 
+  Generating static pages using 14 workers (9/12) 
+✓ Generating static pages using 14 workers (12/12) in 1431ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /accommodations
+├ ƒ /accommodations/[id]
+├ ƒ /api/places
+├ ○ /community
+├ ○ /dashboard
+├ ○ /expenses
+├ ○ /maintenance
+├ ○ /matching
+└ ○ /onboarding
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 10.9.3 -> 11.14.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.14.1
+npm notice To update run: npm install -g npm@11.14.1
+npm notice

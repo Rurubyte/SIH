@@ -1,0 +1,25 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.listingsRouter = void 0;
+const express_1 = require("express");
+const auth_middleware_1 = require("../../middleware/auth.middleware");
+const role_middleware_1 = require("../../middleware/role.middleware");
+const upload_middleware_1 = require("../../middleware/upload.middleware");
+const validate_middleware_1 = require("../../middleware/validate.middleware");
+const listing_controller_1 = require("./listing.controller");
+const listing_schema_1 = require("./listing.schema");
+exports.listingsRouter = (0, express_1.Router)();
+exports.listingsRouter.get("/", auth_middleware_1.optionalAuthenticate, (0, validate_middleware_1.validateQuery)(listing_schema_1.listingListQuerySchema), listing_controller_1.list);
+exports.listingsRouter.get("/saved", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, listing_controller_1.saved);
+exports.listingsRouter.get("/nearby", (0, validate_middleware_1.validateQuery)(listing_schema_1.listingNearbyQuerySchema), listing_controller_1.nearbyList);
+exports.listingsRouter.get("/ai-recommended", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, listing_controller_1.aiRec);
+exports.listingsRouter.post("/", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["OWNER", "ADMIN", "CO_LIVING_MANAGER"]), (0, validate_middleware_1.validateBody)(listing_schema_1.listingCreateSchema), listing_controller_1.create);
+exports.listingsRouter.get("/:id", auth_middleware_1.optionalAuthenticate, listing_controller_1.detail);
+exports.listingsRouter.put("/:id", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["OWNER", "ADMIN", "CO_LIVING_MANAGER"]), (0, validate_middleware_1.validateBody)(listing_schema_1.listingUpdateSchema), listing_controller_1.update);
+exports.listingsRouter.delete("/:id", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["OWNER", "ADMIN", "CO_LIVING_MANAGER"]), listing_controller_1.remove);
+exports.listingsRouter.post("/:id/images", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["OWNER", "ADMIN", "CO_LIVING_MANAGER"]), ...listing_controller_1.listingImageUpload, upload_middleware_1.handleMulterError, listing_controller_1.uploadImageHandler);
+exports.listingsRouter.delete("/:id/images/:imageId", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["OWNER", "ADMIN", "CO_LIVING_MANAGER"]), listing_controller_1.deleteImage);
+exports.listingsRouter.post("/:id/approve", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["ADMIN"]), listing_controller_1.approve);
+exports.listingsRouter.post("/:id/reject", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, (0, role_middleware_1.requireRole)(["ADMIN"]), (0, validate_middleware_1.validateBody)(listing_schema_1.rejectListingSchema), listing_controller_1.reject);
+exports.listingsRouter.post("/:id/save", auth_middleware_1.authenticateToken, auth_middleware_1.loadUser, auth_middleware_1.checkBan, listing_controller_1.save);
+//# sourceMappingURL=listing.routes.js.map

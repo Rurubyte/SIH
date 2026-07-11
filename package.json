@@ -1,0 +1,19 @@
+{
+  "name": "roomvaasi-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@10.9.2",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "db:generate": "npm run db:generate --workspace=@roomvaasi/server",
+    "db:migrate": "npm run db:migrate --workspace=@roomvaasi/server",
+    "db:seed": "npm run db:seed --workspace=@roomvaasi/server",
+    "db:studio": "npm run db:studio --workspace=@roomvaasi/server"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4"
+  }
+}

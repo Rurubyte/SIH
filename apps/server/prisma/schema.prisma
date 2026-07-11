@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  OWNER
+  ADMIN
+  ROOMMATE
+  CO_LIVING_MANAGER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum ListingType {
+  SINGLE_ROOM
+  SHARED_ROOM
+  FULL_FLAT
+  PG
+  CO_LIVING
+  HOSTEL
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  SEEN
+}
+
+enum NotificationType {
+  BOOKING_REQUEST
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  NEW_MESSAGE
+  ROOMMATE_REQUEST
+  ROOMMATE_MATCH
+  REVIEW_RECEIVED
+  LISTING_APPROVED
+  LISTING_REJECTED
+  MAINTENANCE_UPDATE
+  SYSTEM
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  phone                String?   @unique
+  passwordHash         String
+  role                 UserRole  @default(STUDENT)
+  isEmailVerified      Boolean   @default(false)
+  isPhoneVerified      Boolean   @default(false)
+  isActive             Boolean   @default(true)
+  isBanned             Boolean   @default(false)
+  refreshToken         String?
+  emailVerifyToken     String?
+  passwordResetToken   String?
+  passwordResetExpiry  DateTime?
+  lastLoginAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  profile               Profile?
+  listings              Listing[]
+  bookingsAsGuest       Booking[]                 @relation("BookingGuest")
+  bookingsAsHost        Booking[]                 @relation("BookingHost")
+  sentMessages          Message[]                 @relation("MessageSender")
+  conversations         ConversationParticipant[]
+  notifications         Notification[]
+  payments              Payment[]
+  reviewsGiven          Review[]                  @relation("ReviewGiver")
+  reviewsReceived       Review[]                  @relation("ReviewReceiver")
+  savedListings         SavedListing[]
+  roommateRequests      RoommateRequest[]         @relation("RequestSender")
+  roommateReceived      RoommateRequest[]         @relation("RequestReceiver")
+  maintenanceRequests   MaintenanceRequest[]
+  adminLogs             AdminLog[]
+
+  @@map("users")
+}
+
+model Profile {
+  id        String @id @default(cuid())
+  userId    String @unique
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firstName     String
+  lastName      String
+  avatarUrl     String?
+  coverImageUrl String?
+  bio           String?
+  dateOfBirth   DateTime?
+  gender        Gender?
+
+  city      String?
+  state     String?
+  country   String    @default("India")
+  pincode   String?
+  latitude  Float?
+  longitude Float?
+
+  universityName String?
+  collegeName    String?
+  courseYear     Int?
+  courseName     String?
+  graduationYear Int?
+  studentIdUrl   String?
+
+  sleepSchedule    String?
+  studyHabits      String?
+  cleanlinessLevel Int?    @default(3)
+  guestPolicy      String?
+  smokingPreference String?
+  drinkingPref     String?
+  foodPreference   String?
+  petFriendly      Boolean @default(false)
+
+  preferredGender String?
+  budgetMin       Int?
+  budgetMax       Int?
+  preferredAreas  String[]
+  languages       String[]
+  hobbies         String[]
+
+  isVerified         Boolean @default(false)
+  verificationDocUrl String?
+
+  aiProfileScore Float?
+  lastAiAnalysis DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("profiles")
+}
+
+model Listing {
+  id      String @id @default(cuid())
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String
+  type        ListingType
+
+  address         String
+  area            String
+  city            String
+  state           String
+  pincode         String
+  latitude        Float
+  longitude       Float
+  nearbyColleges  String[]
+
+  rentAmount          Int
+  depositAmount       Int
+  maintenanceCharge   Int?
+
+  totalRooms         Int
+  availableRooms     Int
+  maxOccupancy       Int
+  currentOccupancy   Int @default(0)
+
+  isFurnished Boolean @default(false)
+  hasAC       Boolean @default(false)
+  hasWifi     Boolean @default(false)
+  hasWashing  Boolean @default(false)
+  hasKitchen  Boolean @default(false)
+  hasParking  Boolean @default(false)
+  hasGym      Boolean @default(false)
+  hasLaundry  Boolean @default(false)
+  hasCCTV     Boolean @default(false)
+  hasGeyser   Boolean @default(false)
+  amenities   String[]
+
+  smokingAllowed  Boolean @default(false)
+  petsAllowed     Boolean @default(false)
+  guestsAllowed   Boolean @default(true)
+  preferredGender String?
+  foodPreference  String?
+
+  images ListingImage[]
+
+  isActive        Boolean @default(true)
+  isApproved      Boolean @default(false)
+  isFeatured      Boolean @default(false)
+  rejectionReason String?
+
+  viewCount Int @default(0)
+  saveCount Int @default(0)
+
+  aiDescription String?
+  aiTags        String[]
+
+  availableFrom DateTime
+  minimumStay   Int?
+
+  bookings              Booking[]
+  reviews               Review[]
+  savedBy               SavedListing[]
+  maintenanceRequests   MaintenanceRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("listings")
+}
+
+model ListingImage {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  publicId  String
+  isPrimary Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@map("listing_images")
+}
+
+model Booking {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  guestId   String
+  guest     User    @relation("BookingGuest", fields: [guestId], references: [id], onDelete: Cascade)
+  hostId    String
+  host      User    @relation("BookingHost", fields: [hostId], references: [id], onDelete: Cascade)
+
+  status          BookingStatus @default(PENDING)
+  checkInDate     DateTime
+  checkOutDate    DateTime?
+  monthlyRent     Int
+  depositAmount   Int
+  totalAmount     Int
+
+  guestMessage      String?
+  hostResponse      String?
+  rejectionReason   String?
+
+  payments Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("bookings")
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  amount    Int
+  currency  String        @default("INR")
+  status    PaymentStatus @default(PENDING)
+  type      String
+
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+
+  invoiceUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("payments")
+}
+
+model Conversation {
+  id             String                    @id @default(cuid())
+  isGroup        Boolean                   @default(false)
+  name           String?
+  participants   ConversationParticipant[]
+  messages       Message[]
+  lastMessageAt  DateTime?
+  createdAt      DateTime                  @default(now())
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+  joinedAt       DateTime     @default(now())
+
+  @@unique([conversationId, userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   Conversation   @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User           @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  content    String?
+  mediaUrl   String?
+  mediaType  String?
+  status     MessageStatus @default(SENT)
+  isDeleted  Boolean       @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("messages")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@map("notifications")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  listingId String?
+  listing   Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  giverId   String
+  giver     User     @relation("ReviewGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User    @relation("ReviewReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  rating  Int
+  comment String?
+  type    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("reviews")
+}
+
+model SavedListing {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+  @@map("saved_listings")
+}
+
+model RoommateRequest {
+  id         String @id @default(cuid())
+  senderId   String
+  sender     User   @relation("RequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User   @relation("RequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  status     String @default("pending")
+  message    String?
+
+  compatibilityScore  Float?
+  compatibilityReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([senderId, receiverId])
+  @@map("roommate_requests")
+}
+
+model MaintenanceRequest {
+  id          String   @id @default(cuid())
+  listingId   String
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  priority    String   @default("medium")
+  status      String   @default("open")
+  imageUrls   String[]
+  resolvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("maintenance_requests")
+}
+
+model AdminLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  action    String
+  target    String?
+  targetId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@map("admin_logs")
+}

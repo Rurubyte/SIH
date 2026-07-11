@@ -1,0 +1,88 @@
+import type { Accommodation } from "@/types";
+
+export const accommodations: Accommodation[] = [
+  {
+    id: "acc_skyline_pg",
+    title: "Skyline Student PG — Sector 62",
+    type: "PG",
+    city: "Noida",
+    area: "Sector 62",
+    pricePerMonth: 12500,
+    occupancy: 2,
+    images: ["https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=70"],
+    amenities: [
+      "WiFi",
+      "Laundry",
+      "FoodIncluded",
+      "Furnished",
+      "AttachedBathroom",
+      "TransportAccess",
+      "StudyFriendly",
+      "QuietEnvironment",
+    ],
+    rating: 4.5,
+    safetyScore: 88,
+    roommateAvailability: 6,
+    coordinates: { lat: 28.6297, lng: 77.3724 },
+    nearby: [
+      { label: "Metro Station", kind: "metro", distanceKm: 0.9 },
+      { label: "Fitness Hub", kind: "gym", distanceKm: 1.1 },
+      { label: "Daily Mart", kind: "shop", distanceKm: 0.4 },
+      { label: "University Cluster", kind: "university", distanceKm: 3.2 },
+    ],
+    reviews: [
+      {
+        id: "r1",
+        name: "Shreya",
+        rating: 5,
+        text: "Quiet study vibe, solid WiFi, food is consistent. Management responds quickly.",
+        createdAt: "2026-02-14T12:20:00.000Z",
+      },
+      {
+        id: "r2",
+        name: "Harshit",
+        rating: 4,
+        text: "Great location near metro. Rooms are compact but clean. Laundry service is decent.",
+        createdAt: "2026-03-09T18:10:00.000Z",
+      },
+    ],
+  },
+  {
+    id: "acc_glasswood_flat",
+    title: "Glasswood 3BHK Shared Flat — Koramangala",
+    type: "SharedApartment",
+    city: "Bengaluru",
+    area: "Koramangala",
+    pricePerMonth: 18500,
+    occupancy: 3,
+    images: ["https://images.unsplash.com/photo-1502672023488-70e25813eb80?auto=format&fit=crop&w=1200&q=70"],
+    amenities: [
+      "WiFi",
+      "Furnished",
+      "Laundry",
+      "TransportAccess",
+      "NearbyGym",
+      "StudyFriendly",
+    ],
+    rating: 4.6,
+    safetyScore: 82,
+    roommateAvailability: 2,
+    coordinates: { lat: 12.9352, lng: 77.6245 },
+    nearby: [
+      { label: "Metro Line (upcoming)", kind: "metro", distanceKm: 1.9 },
+      { label: "24/7 Gym", kind: "gym", distanceKm: 0.7 },
+      { label: "Corner Store", kind: "shop", distanceKm: 0.2 },
+      { label: "Christ University", kind: "university", distanceKm: 4.1 },
+    ],
+    reviews: [
+      {
+        id: "r3",
+        name: "Nikhil",
+        rating: 5,
+        text: "Spacious living room, perfect for group study. Great area with cafes.",
+        createdAt: "2026-01-27T09:10:00.000Z",
+      },
+    ],
+  },
+];
+
